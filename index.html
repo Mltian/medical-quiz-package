@@ -1,13 +1,159 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 <head>
-  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
-  <title>Hello, World!</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Quiz Package</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  color: #222;
+}
+header {
+  background: #123b67;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+.container {
+  max-width: 450px;
+  margin: 35px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #ccc;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+input {
+  border: 1px solid #bbb;
+}
+button {
+  border: none;
+  background: #123b67;
+  color: white;
+  font-size: 16px;
+}
+button:disabled {
+  opacity: .6;
+}
+.hidden {
+  display: none;
+}
+#message {
+  color: #b00020;
+  overflow-wrap: anywhere;
+}
+</style>
 </head>
 <body>
-  <h1>
-    Hello, World!
-  </h1>
+
+<header>
+<h1>Medical Quiz Package</h1>
+<p>Learn • Practice • Improve</p>
+</header>
+
+<div class="container" id="loginBox">
+<h2>Login</h2>
+<input type="email" id="email" placeholder="Enter Email">
+<input type="password" id="password" placeholder="Enter Password">
+<button id="loginBtn">Login</button>
+<button id="registerBtn">Register</button>
+<p id="message"></p>
+</div>
+
+<div class="container hidden" id="dashboard">
+<h2>Welcome!</h2>
+<p id="userEmail"></p>
+<h3>Medical Subjects</h3>
+<div id="subjects">
+<p>Quiz subjects will appear here.</p>
+</div>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ createUserWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDmslqoxCE1H8aLxAQZhXmtjG3kBCCXYjw",
+ authDomain: "medicalquizpackage.firebaseapp.com",
+ projectId: "medicalquizpackage",
+ storageBucket: "medicalquizpackage.firebasestorage.app",
+ messagingSenderId: "940028027853",
+ appId: "1:940028027853:web:296c2e800a75dd27679a84",
+ measurementId: "G-DDYK3NWGLX"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const message = document.getElementById("message");
+
+document.getElementById("loginBtn").onclick = async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try {
+  await signInWithEmailAndPassword(auth, email, password);
+  message.textContent = "";
+ } catch(error) {
+  message.textContent = error.message;
+ }
+};
+
+document.getElementById("registerBtn").onclick = async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try {
+  await createUserWithEmailAndPassword(auth, email, password);
+  message.textContent = "";
+ } catch(error) {
+  message.textContent = error.message;
+ }
+};
+
+onAuthStateChanged(auth, async (user) => {
+ const loginBox = document.getElementById("loginBox");
+ const dashboard = document.getElementById("dashboard");
+
+ if (!user) {
+  loginBox.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  return;
+ }
+
+ loginBox.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ document.getElementById("userEmail").textContent = user.email;
+});
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
+</script>
+
 </body>
 </html>
