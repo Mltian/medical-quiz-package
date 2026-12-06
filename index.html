@@ -403,10 +403,10 @@ onAuthStateChanged(auth,async(user)=>{
    $("adminPanel").classList.add("hidden");
   }
 
- }catch(error){
-  console.error(error);
-  message("Unable to verify account. Check Firestore settings.");
- }
+}catch(error){
+  console.error("FIRESTORE ERROR:", error);
+  message("ERROR: " + error.code + " - " + error.message);
+}
 });
 
 window.loadUsers=async()=>{
