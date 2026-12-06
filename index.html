@@ -4,55 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medical Quiz Package</title>
+
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f5fa;
-  color: #222;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+ min-height:100vh;
 }
-header {
-  background: #123b67;
-  color: white;
-  padding: 22px;
-  text-align: center;
+header{
+ background:#123b67;
+ color:white;
+ padding:20px;
+ text-align:center;
 }
-.container {
-  max-width: 450px;
-  margin: 35px auto;
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #ccc;
+header h1{font-size:24px}
+header p{margin-top:7px;font-size:13px}
+.container{
+ width:92%;
+ max-width:650px;
+ margin:25px auto;
 }
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  box-sizing: border-box;
-  border-radius: 6px;
+.card{
+ background:white;
+ padding:22px;
+ border-radius:13px;
+ box-shadow:0 3px 15px #0001;
+ margin-bottom:18px;
 }
-input {
-  border: 1px solid #bbb;
+h2{font-size:21px;margin-bottom:17px}
+input{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ font-size:15px;
 }
-button {
-  border: none;
-  background: #123b67;
-  color: white;
-  font-size: 16px;
+button{
+ width:100%;
+ padding:13px;
+ margin-top:10px;
+ border:0;
+ border-radius:7px;
+ background:#1559a5;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
 }
-button:disabled {
-  opacity: .6;
+button:disabled{opacity:.5}
+.secondary{background:#475569}
+.logout{background:#dc3545}
+.subject{
+ background:#eaf2ff;
+ color:#123b67;
+ border:1px solid #cbdcf5;
+ text-align:left;
 }
-.hidden {
-  display: none;
+.subject:hover{background:#d9e9ff}
+.hidden{display:none!important}
+#message{
+ padding:12px;
+ border-radius:7px;
+ margin-bottom:12px;
+ font-size:14px;
+ display:none;
 }
-#message {
-  color: #b00020;
-  overflow-wrap: anywhere;
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
+.small{font-size:13px;color:#64748b;margin-top:10px}
+.user-row{
+ border:1px solid #ddd;
+ padding:12px;
+ border-radius:8px;
+ margin:10px 0;
+ overflow-wrap:anywhere;
 }
+.status{font-size:12px;color:#64748b;margin-top:5px}
+footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -60,70 +94,121 @@ button:disabled {
 <p>Learn • Practice • Improve</p>
 </header>
 
-<div class="container" id="loginBox">
-<h2>Login</h2>
-<input type="email" id="email" placeholder="Enter Email">
-<input type="password" id="password" placeholder="Enter Password">
-<button id="loginBtn">Login</button>
-<button id="registerBtn">Register</button>
-<p id="message"></p>
+<div class="container">
+
+<div id="message"></div>
+
+<!-- LOGIN -->
+<div id="loginBox" class="card">
+<h2>Student Login</h2>
+
+<input type="email" id="loginEmail" placeholder="Enter Email">
+<input type="password" id="loginPassword" placeholder="Enter Password">
+
+<button id="loginBtn" onclick="login()">Login</button>
+<button class="secondary" onclick="showSignup()">Create New Account</button>
+
+<p class="small">Login with your registered email and password.</p>
 </div>
 
-<div class="container hidden" id="dashboard">
-<h2>Welcome!</h2>
-<p id="userEmail"></p>
-<h3>Medical Subjects</h3>
-<div id="subjects">
-<div class="subjects">
-  <a href="Hematology.html">Hematology</a>
-  <a href="Pathology.html">Pathology</a>
-  <a href="Microbiology.html">Microbiology</a>
-  <a href="Immunology.html">Immunology</a>
-  <a href="ClinicalBiochemistry.html">Clinical Biochemistry</a>
-  <a href="Humananatomy.html">Human Anatomy</a>
-  <a href="Qualitycontrol.html">Quality Control</a>
+<!-- SIGNUP -->
+<div id="signupBox" class="card hidden">
+<h2>Create Account</h2>
+
+<input type="text" id="signupName" placeholder="Full Name">
+<input type="email" id="signupEmail" placeholder="Email Address">
+<input type="password" id="signupPassword" placeholder="Create Password (minimum 6 characters)">
+
+<button onclick="signup()">Register</button>
+<button class="secondary" onclick="showLogin()">Back to Login</button>
 </div>
 
-<style>
-.subjects {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-}
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
 
-.subjects a {
-  display: block;
-  background: #06436b;
-  color: white;
-  padding: 16px;
-  text-align: center;
-  text-decoration: none;
-  border-radius: 8px;
-  font-size: 18px;
-  font-weight: bold;
-}
-</style>
+<div class="card">
+<h2>Welcome, <span id="userName">Student</span></h2>
+<p id="userEmail" class="small"></p>
+<p id="userRole" class="small"></p>
+<button class="logout" onclick="logout()">Logout</button>
 </div>
-<button id="logoutBtn">Logout</button>
+
+<!-- SUBJECTS -->
+<div class="card">
+<h2>Available Subjects</h2>
+
+<button class="subject" onclick="openQuiz('Hematology110.html')">
+Hematology
+</button>
+
+<button class="subject" onclick="openQuiz('Microbiol.html')">
+Microbiology
+</button>
+
+<button class="subject" onclick="openQuiz('ClinicalBiochemistry.html')">
+Clinical Biochemistry
+</button>
+
+<button class="subject" onclick="openQuiz('Humananatomy.html')">
+Human Anatomy & Physiology
+</button>
+
+<button class="subject" onclick="openQuiz('Immunology.html')">
+Immunology
+</button>
+
+<button class="subject" onclick="openQuiz('Pathology.html')">
+Pathology
+</button>
+
+<button class="subject" onclick="openQuiz('Qualitycontrol.html')">
+Quality Control
+</button>
+
 </div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="card hidden">
+<h2>Admin Panel</h2>
+<p class="small">Manage student account activation.</p>
+<button onclick="loadUsers()">Refresh Student List</button>
+<div id="userList"></div>
+</div>
+
+</div>
+
+</div>
+
+<footer>
+Medical Quiz Package © 2026
+</footer>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
  getAuth,
- signInWithEmailAndPassword,
  createUserWithEmailAndPassword,
- onAuthStateChanged,
- signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
  getFirestore,
  doc,
- getDoc
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+ getDoc,
+ setDoc,
+ collection,
+ getDocs,
+ query,
+ where,
+ updateDoc
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDmslqoxCE1H8aLxAQZhXmtjG3kBCCXYjw",
@@ -131,57 +216,267 @@ const firebaseConfig = {
  projectId: "medicalquizpackage",
  storageBucket: "medicalquizpackage.firebasestorage.app",
  messagingSenderId: "940028027853",
- appId: "1:940028027853:web:296c2e800a75dd27679a84",
- measurementId: "G-DDYK3NWGLX"
+ appId: "1:940028027853:web:296c2e800a75dd27679a84"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const message = document.getElementById("message");
+let currentProfile = null;
+let currentProfileRef = null;
 
-document.getElementById("loginBtn").onclick = async () => {
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
+const $ = id => document.getElementById(id);
 
- try {
-  await signInWithEmailAndPassword(auth, email, password);
-  message.textContent = "";
- } catch(error) {
-  message.textContent = error.message;
+function message(text,type="error"){
+ const el=$("message");
+ el.textContent=text;
+ el.className=type;
+ el.style.display="block";
+ window.scrollTo(0,0);
+}
+
+function clearMessage(){
+ $("message").style.display="none";
+}
+
+window.showSignup=()=>{
+ clearMessage();
+ $("loginBox").classList.add("hidden");
+ $("signupBox").classList.remove("hidden");
+};
+
+window.showLogin=()=>{
+ clearMessage();
+ $("signupBox").classList.add("hidden");
+ $("loginBox").classList.remove("hidden");
+};
+
+async function findProfile(user){
+ const uidRef=doc(db,"users",user.uid);
+ let snap=await getDoc(uidRef);
+
+ if(snap.exists()){
+  return {data:snap.data(),ref:uidRef};
+ }
+
+ const email=user.email.toLowerCase();
+ const emailRef=doc(db,"users",email);
+ snap=await getDoc(emailRef);
+
+ if(snap.exists()){
+  return {data:snap.data(),ref:emailRef};
+ }
+
+ const q=query(
+  collection(db,"users"),
+  where("email","==",email)
+ );
+
+ const result=await getDocs(q);
+
+ if(!result.empty){
+  const d=result.docs[0];
+  return {data:d.data(),ref:d.ref};
+ }
+
+ return null;
+}
+
+window.signup=async()=>{
+ clearMessage();
+
+ const name=$("signupName").value.trim();
+ const email=$("signupEmail").value.trim().toLowerCase();
+ const password=$("signupPassword").value;
+
+ if(!name||!email||!password){
+  return message("Please fill all fields.");
+ }
+
+ if(password.length<6){
+  return message("Password must contain at least 6 characters.");
+ }
+
+ try{
+  const credential=await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  await setDoc(doc(db,"users",credential.user.uid),{
+   name:name,
+   email:email,
+   role:"user",
+   active:false,
+   createdAt:new Date().toISOString()
+  });
+
+  message(
+   "Registration successful. Please wait for Admin approval.",
+   "success"
+  );
+
+  await signOut(auth);
+  showLogin();
+
+ }catch(error){
+  message(error.message);
  }
 };
 
-document.getElementById("registerBtn").onclick = async () => {
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
+window.login=async()=>{
+ clearMessage();
 
- try {
-  await createUserWithEmailAndPassword(auth, email, password);
-  message.textContent = "";
- } catch(error) {
-  message.textContent = error.message;
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email||!password){
+  return message("Enter email and password.");
+ }
+
+ $("loginBtn").disabled=true;
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  message(error.message);
+ }finally{
+  $("loginBtn").disabled=false;
  }
 };
 
-onAuthStateChanged(auth, async (user) => {
- const loginBox = document.getElementById("loginBox");
- const dashboard = document.getElementById("dashboard");
+window.logout=async()=>{
+ await signOut(auth);
+};
 
- if (!user) {
-  loginBox.classList.remove("hidden");
-  dashboard.classList.add("hidden");
+window.openQuiz=(file)=>{
+ if(!auth.currentUser){
+  return message("Please login first.");
+ }
+
+ window.location.href=file;
+};
+
+onAuthStateChanged(auth,async(user)=>{
+ clearMessage();
+
+ if(!user){
+  $("dashboard").classList.add("hidden");
+  $("signupBox").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  $("adminPanel").classList.add("hidden");
   return;
  }
 
- loginBox.classList.add("hidden");
- dashboard.classList.remove("hidden");
- document.getElementById("userEmail").textContent = user.email;
+ try{
+  const profile=await findProfile(user);
+
+  if(!profile){
+   await signOut(auth);
+   return message("Account record not found. Contact Admin.");
+  }
+
+  currentProfile=profile.data;
+  currentProfileRef=profile.ref;
+
+  if(currentProfile.active!==true){
+   await signOut(auth);
+   return message("Your account is pending Admin approval.");
+  }
+
+  $("loginBox").classList.add("hidden");
+  $("signupBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  $("userName").textContent=
+   currentProfile.name||"Student";
+
+  $("userEmail").textContent=user.email;
+
+  $("userRole").textContent=
+   "Account: "+currentProfile.role;
+
+  if(currentProfile.role==="admin"){
+   $("adminPanel").classList.remove("hidden");
+   await loadUsers();
+  }else{
+   $("adminPanel").classList.add("hidden");
+  }
+
+ }catch(error){
+  console.error(error);
+  message("Unable to verify account. Check Firestore settings.");
+ }
 });
 
-document.getElementById("logoutBtn").onclick = () => signOut(auth);
-</script>
+window.loadUsers=async()=>{
+ if(!currentProfile||currentProfile.role!=="admin"){
+  return message("Admin access required.");
+ }
 
+ const list=$("userList");
+ list.innerHTML="Loading students...";
+
+ try{
+  const snapshot=await getDocs(collection(db,"users"));
+  list.innerHTML="";
+
+  snapshot.forEach(userDoc=>{
+   const data=userDoc.data();
+
+   if(data.role==="admin") return;
+
+   const active=data.active===true;
+
+   const div=document.createElement("div");
+   div.className="user-row";
+
+   const name=document.createElement("strong");
+   name.textContent=data.name||"Student";
+
+   const email=document.createElement("p");
+   email.textContent=data.email||"";
+
+   const status=document.createElement("p");
+   status.className="status";
+   status.textContent=active?"Active":"Pending approval";
+
+   div.append(name,email,status);
+
+   if(!active){
+    const btn=document.createElement("button");
+    btn.textContent="Activate Account";
+    btn.onclick=()=>activateUser(userDoc.ref);
+    div.appendChild(btn);
+   }
+
+   list.appendChild(div);
+  });
+
+  if(!list.children.length){
+   list.textContent="No student accounts found.";
+  }
+
+ }catch(error){
+  console.error(error);
+  list.textContent="Unable to load students.";
+ }
+};
+
+async function activateUser(userRef){
+ try{
+  await updateDoc(userRef,{
+   active:true
+  });
+
+  message("Student account activated.","success");
+  await loadUsers();
+
+ }catch(error){
+  message("Activation failed: "+error.message);
+ }
+}
+
+</script>
 </body>
 </html>
