@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,6 +58,7 @@ button{
 button:disabled{opacity:.5}
 .secondary{background:#475569}
 .logout{background:#dc3545}
+.verify{background:#15803d}
 .subject{
  background:#eaf2ff;
  color:#123b67;
@@ -83,6 +85,30 @@ button:disabled{opacity:.5}
  overflow-wrap:anywhere;
 }
 .status{font-size:12px;color:#64748b;margin-top:5px}
+.qr{
+ width:100%;
+ max-width:280px;
+ display:block;
+ margin:15px auto;
+ border:1px solid #ddd;
+ border-radius:10px;
+}
+.amount{
+ font-size:28px;
+ font-weight:bold;
+ color:#15803d;
+ text-align:center;
+ margin:15px;
+}
+.note{
+ background:#fff7ed;
+ color:#9a3412;
+ padding:12px;
+ border-radius:8px;
+ font-size:13px;
+ line-height:1.6;
+ margin:12px 0;
+}
 footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
 </style>
 </head>
@@ -121,6 +147,53 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
 
 <button onclick="signup()">Register</button>
 <button class="secondary" onclick="showLogin()">Back to Login</button>
+</div>
+
+<!-- PAYMENT BOX -->
+<div id="paymentBox" class="card hidden">
+
+<h2>Activate Your Quiz Package</h2>
+
+<p>Complete payment to get access to all Medical Quiz Subjects.</p>
+
+<div class="amount">₹299 Only</div>
+
+<h3 style="text-align:center">Scan UPI QR Code</h3>
+
+<img
+ src="upi-qr.jpg"
+ class="qr"
+ alt="UPI Payment QR Code"
+ onerror="this.style.display='none';document.getElementById('qrError').style.display='block'"
+>
+
+<p id="qrError" class="note" style="display:none">
+UPI QR image not found. Admin must upload upi-qr.jpg in the website folder.
+</p>
+
+<div class="note">
+1. Open PhonePe, Google Pay or Paytm.<br>
+2. Scan the QR code.<br>
+3. Pay exactly ₹299.<br>
+4. Enter your UTR / Transaction ID below.<br>
+5. Submit payment for Admin verification.
+</div>
+
+<input
+ type="text"
+ id="utrInput"
+ placeholder="Enter UTR / Transaction ID"
+ maxlength="30"
+>
+
+<button id="paymentBtn" onclick="submitPayment()">
+Submit Payment Details
+</button>
+
+<p id="paymentStatus" class="small"></p>
+
+<button class="secondary" onclick="logout()">Logout</button>
+
 </div>
 
 <!-- DASHBOARD -->
@@ -164,19 +237,29 @@ Pathology
 <button class="subject" onclick="openQuiz('Qualitycontrol.html')">
 Quality Control
 </button>
-
 </div>
 
 <!-- ADMIN PANEL -->
 <div id="adminPanel" class="card hidden">
+
 <h2>Admin Panel</h2>
-<p class="small">Manage student account activation.</p>
+
+<p class="small">Manage student payments and account activation.</p>
+
+<button onclick="loadPayments()">Refresh Payment Requests</button>
+
+<div id="paymentList"></div>
+
+<hr style="margin:20px 0;border:1px solid #ddd">
+
+<h2>Student Accounts</h2>
+
 <button onclick="loadUsers()">Refresh Student List</button>
+
 <div id="userList"></div>
-</div>
 
 </div>
-
+</div>
 </div>
 
 <footer>
@@ -206,7 +289,8 @@ import {
  getDocs,
  query,
  where,
- updateDoc
+ updateDoc,
+ serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -222,6 +306,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+const PRICE = 299;
 
 let currentProfile = null;
 let currentProfileRef = null;
@@ -240,19 +326,27 @@ function clearMessage(){
  $("message").style.display="none";
 }
 
+function hideAll(){
+ $("loginBox").classList.add("hidden");
+ $("signupBox").classList.add("hidden");
+ $("paymentBox").classList.add("hidden");
+ $("dashboard").classList.add("hidden");
+}
+
 window.showSignup=()=>{
  clearMessage();
- $("loginBox").classList.add("hidden");
+ hideAll();
  $("signupBox").classList.remove("hidden");
 };
 
 window.showLogin=()=>{
  clearMessage();
- $("signupBox").classList.add("hidden");
+ hideAll();
  $("loginBox").classList.remove("hidden");
 };
 
 async function findProfile(user){
+
  const uidRef=doc(db,"users",user.uid);
  let snap=await getDoc(uidRef);
 
@@ -284,6 +378,7 @@ async function findProfile(user){
 }
 
 window.signup=async()=>{
+
  clearMessage();
 
  const name=$("signupName").value.trim();
@@ -299,6 +394,7 @@ window.signup=async()=>{
  }
 
  try{
+
   const credential=await createUserWithEmailAndPassword(
    auth,email,password
   );
@@ -308,16 +404,11 @@ window.signup=async()=>{
    email:email,
    role:"user",
    active:false,
+   paymentStatus:"unpaid",
    createdAt:new Date().toISOString()
   });
 
-  message(
-   "Registration successful. Please wait for Admin approval.",
-   "success"
-  );
-
-  await signOut(auth);
-  showLogin();
+  message("Registration successful. Please complete ₹299 payment.","success");
 
  }catch(error){
   message(error.message);
@@ -325,9 +416,10 @@ window.signup=async()=>{
 };
 
 window.login=async()=>{
+
  clearMessage();
 
- const email=$("loginEmail").value.trim();
+ const email=$("loginEmail").value.trim().toLowerCase();
  const password=$("loginPassword").value;
 
  if(!email||!password){
@@ -350,25 +442,88 @@ window.logout=async()=>{
 };
 
 window.openQuiz=(file)=>{
- if(!auth.currentUser){
-  return message("Please login first.");
+
+ if(!auth.currentUser || !currentProfile ||
+    (currentProfile.active!==true && currentProfile.role!=="admin")){
+  return message("Payment activation required.");
  }
 
  window.location.href=file;
 };
 
+/* PAYMENT SUBMISSION */
+
+window.submitPayment=async()=>{
+
+ clearMessage();
+
+ const user=auth.currentUser;
+ const utr=$("utrInput").value.trim();
+
+ if(!user){
+  return message("Please login first.");
+ }
+
+ if(!/^[A-Za-z0-9]{8,30}$/.test(utr)){
+  return message("Enter a valid UTR / Transaction ID (8-30 characters).");
+ }
+
+ $("paymentBtn").disabled=true;
+
+ try{
+
+  const paymentRef=doc(db,"paymentRequests",user.uid);
+  const oldPayment=await getDoc(paymentRef);
+
+  if(oldPayment.exists() &&
+     oldPayment.data().status==="verified"){
+   return message("Payment already verified.","success");
+  }
+
+  if(oldPayment.exists() &&
+     oldPayment.data().status==="pending"){
+   return message("Your payment is already submitted. Wait for Admin verification.");
+  }
+
+  await setDoc(paymentRef,{
+   uid:user.uid,
+   name:currentProfile.name||"Student",
+   email:user.email,
+   amount:PRICE,
+   utr:utr,
+   status:"pending",
+   submittedAt:serverTimestamp()
+  });
+
+  $("utrInput").value="";
+  $("paymentStatus").textContent=
+   "Payment submitted. Waiting for Admin verification.";
+
+  message("Payment details submitted successfully.","success");
+
+ }catch(error){
+  message("Payment submission failed: "+error.message);
+ }finally{
+  $("paymentBtn").disabled=false;
+ }
+};
+
+/* AUTHENTICATION */
+
 onAuthStateChanged(auth,async(user)=>{
+
  clearMessage();
 
  if(!user){
-  $("dashboard").classList.add("hidden");
-  $("signupBox").classList.add("hidden");
+  currentProfile=null;
+  currentProfileRef=null;
+  hideAll();
   $("loginBox").classList.remove("hidden");
-  $("adminPanel").classList.add("hidden");
   return;
  }
 
  try{
+
   const profile=await findProfile(user);
 
   if(!profile){
@@ -379,37 +534,193 @@ onAuthStateChanged(auth,async(user)=>{
   currentProfile=profile.data;
   currentProfileRef=profile.ref;
 
-  if(currentProfile.active!==true){
-   await signOut(auth);
-   return message("Your account is pending Admin approval.");
-  }
-
-  $("loginBox").classList.add("hidden");
-  $("signupBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-
-  $("userName").textContent=
-   currentProfile.name||"Student";
-
-  $("userEmail").textContent=user.email;
-
-  $("userRole").textContent=
-   "Account: "+currentProfile.role;
+  hideAll();
 
   if(currentProfile.role==="admin"){
+
+   $("dashboard").classList.remove("hidden");
    $("adminPanel").classList.remove("hidden");
-   await loadUsers();
-  }else{
+
+  }else if(currentProfile.active===true){
+
+   $("dashboard").classList.remove("hidden");
    $("adminPanel").classList.add("hidden");
+
+  }else{
+
+   $("paymentBox").classList.remove("hidden");
+
+   const paymentSnap=await getDoc(
+    doc(db,"paymentRequests",user.uid)
+   );
+
+   if(paymentSnap.exists()){
+
+    const payment=paymentSnap.data();
+
+    if(payment.status==="pending"){
+
+     $("paymentBtn").disabled=true;
+     $("paymentStatus").textContent=
+      "Your payment is under verification. Please wait.";
+
+    }else if(payment.status==="verified"){
+
+     $("paymentStatus").textContent=
+      "Payment verified. Please login again.";
+
+    }else{
+
+     $("paymentBtn").disabled=false;
+     $("paymentStatus").textContent=
+      "Payment not verified. Please contact Admin.";
+    }
+   }
   }
 
-}catch(error){
-  console.error("FIRESTORE ERROR:", error);
-  message("ERROR: " + error.code + " - " + error.message);
-}
+  $("userName").textContent=currentProfile.name||"Student";
+  $("userEmail").textContent=user.email;
+  $("userRole").textContent="Account: "+currentProfile.role;
+
+  if(currentProfile.role==="admin"){
+   await loadUsers();
+   await loadPayments();
+  }
+
+ }catch(error){
+
+  console.error(error);
+  message("ERROR: "+error.code+" - "+error.message);
+ }
 });
 
+/* ADMIN: LOAD PAYMENT REQUESTS */
+
+window.loadPayments=async()=>{
+
+ if(!currentProfile||currentProfile.role!=="admin"){
+  return message("Admin access required.");
+ }
+
+ const list=$("paymentList");
+ list.textContent="Loading payment requests...";
+
+ try{
+
+  const snapshot=await getDocs(
+   collection(db,"paymentRequests")
+  );
+
+  list.innerHTML="";
+
+  snapshot.forEach(paymentDoc=>{
+
+   const data=paymentDoc.data();
+
+   const div=document.createElement("div");
+   div.className="user-row";
+
+   const title=document.createElement("strong");
+   title.textContent=data.name||"Student";
+
+   const email=document.createElement("p");
+   email.textContent=data.email||"";
+
+   const amount=document.createElement("p");
+   amount.textContent="Amount: ₹"+data.amount;
+
+   const utr=document.createElement("p");
+   utr.textContent="UTR: "+data.utr;
+
+   const status=document.createElement("p");
+   status.className="status";
+   status.textContent="Status: "+data.status;
+
+   div.append(title,email,amount,utr,status);
+
+   if(data.status==="pending"){
+
+    const btn=document.createElement("button");
+    btn.className="verify";
+    btn.textContent="Verify & Activate Account";
+
+    btn.onclick=()=>verifyPayment(paymentDoc.ref,data.uid);
+
+    div.appendChild(btn);
+   }
+
+   list.appendChild(div);
+  });
+
+  if(!list.children.length){
+   list.textContent="No payment requests found.";
+  }
+
+ }catch(error){
+  list.textContent="Unable to load payments: "+error.message;
+ }
+};
+
+/* ADMIN: VERIFY PAYMENT */
+
+async function verifyPayment(paymentRef,uid){
+
+ if(!currentProfile||currentProfile.role!=="admin"){
+  return message("Admin access required.");
+ }
+
+ const confirmed=confirm(
+  "Have you checked your bank/PhonePe and confirmed receipt of ₹299? Activate this account?"
+ );
+
+ if(!confirmed)return;
+
+ try{
+
+  const paymentSnap=await getDoc(paymentRef);
+
+  if(!paymentSnap.exists()){
+   return message("Payment request not found.");
+  }
+
+  const payment=paymentSnap.data();
+
+  if(payment.status!=="pending" || payment.amount!==PRICE){
+   return message("Payment request is not valid or already processed.");
+  }
+
+  const userRef=doc(db,"users",uid);
+  const userSnap=await getDoc(userRef);
+
+  if(!userSnap.exists()){
+   return message("Student account record not found.");
+  }
+
+  await updateDoc(userRef,{
+   active:true,
+   paymentStatus:"paid"
+  });
+
+  await updateDoc(paymentRef,{
+   status:"verified",
+   verifiedAt:serverTimestamp(),
+   verifiedBy:auth.currentUser.uid
+  });
+
+  message("Payment verified. Student account activated.","success");
+
+  await loadPayments();
+  await loadUsers();
+
+ }catch(error){
+  message("Verification failed: "+error.message);
+ }
+}
+
+/* ADMIN: STUDENT LIST */
+
 window.loadUsers=async()=>{
+
  if(!currentProfile||currentProfile.role!=="admin"){
   return message("Admin access required.");
  }
@@ -418,13 +729,15 @@ window.loadUsers=async()=>{
  list.innerHTML="Loading students...";
 
  try{
+
   const snapshot=await getDocs(collection(db,"users"));
   list.innerHTML="";
 
   snapshot.forEach(userDoc=>{
+
    const data=userDoc.data();
 
-   if(data.role==="admin") return;
+   if(data.role==="admin")return;
 
    const active=data.active===true;
 
@@ -439,17 +752,9 @@ window.loadUsers=async()=>{
 
    const status=document.createElement("p");
    status.className="status";
-   status.textContent=active?"Active":"Pending approval";
+   status.textContent=active?"Active":"Pending Payment / Approval";
 
    div.append(name,email,status);
-
-   if(!active){
-    const btn=document.createElement("button");
-    btn.textContent="Activate Account";
-    btn.onclick=()=>activateUser(userDoc.ref);
-    div.appendChild(btn);
-   }
-
    list.appendChild(div);
   });
 
@@ -459,23 +764,9 @@ window.loadUsers=async()=>{
 
  }catch(error){
   console.error(error);
-  list.textContent="Unable to load students.";
+  list.textContent="Unable to load students: "+error.message;
  }
 };
-
-async function activateUser(userRef){
- try{
-  await updateDoc(userRef,{
-   active:true
-  });
-
-  message("Student account activated.","success");
-  await loadUsers();
-
- }catch(error){
-  message("Activation failed: "+error.message);
- }
-}
 
 </script>
 </body>
