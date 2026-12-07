@@ -1,204 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medical Quiz Package</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- font-family:Arial,sans-serif;
- background:#f1f5f9;
- color:#172033;
- min-height:100vh;
-}
-header{
- background:#123b67;
- color:white;
- padding:20px;
- text-align:center;
-}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#172033;min-height:100vh}
+header{background:#123b67;color:white;padding:20px;text-align:center}
 header h1{font-size:24px}
 header p{margin-top:7px;font-size:13px}
-.container{
- width:92%;
- max-width:650px;
- margin:25px auto;
-}
-.card{
- background:white;
- padding:22px;
- border-radius:13px;
- box-shadow:0 3px 15px #0001;
- margin-bottom:18px;
-}
+.container{width:92%;max-width:650px;margin:25px auto}
+.card{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 15px #0001;margin-bottom:18px}
 h2{font-size:21px;margin-bottom:17px}
-input{
- width:100%;
- padding:13px;
- margin:8px 0;
- border:1px solid #cbd5e1;
- border-radius:7px;
- font-size:15px;
-}
-button{
- width:100%;
- padding:13px;
- margin-top:10px;
- border:0;
- border-radius:7px;
- background:#1559a5;
- color:white;
- font-size:15px;
- font-weight:bold;
- cursor:pointer;
-}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:7px;background:#1559a5;color:white;font-size:15px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 .secondary{background:#475569}
 .logout{background:#dc3545}
 .verify{background:#15803d}
-.subject{
- background:#eaf2ff;
- color:#123b67;
- border:1px solid #cbdcf5;
- text-align:left;
-}
+.subject{background:#eaf2ff;color:#123b67;border:1px solid #cbdcf5;text-align:left}
 .subject:hover{background:#d9e9ff}
+.demo-button{background:#15803d;color:white;text-align:center}
 .hidden{display:none!important}
-#message{
- padding:12px;
- border-radius:7px;
- margin-bottom:12px;
- font-size:14px;
- display:none;
-}
+#message{padding:12px;border-radius:7px;margin-bottom:12px;font-size:14px;display:none}
 .success{background:#dcfce7;color:#166534}
 .error{background:#fee2e2;color:#991b1b}
 .small{font-size:13px;color:#64748b;margin-top:10px}
-.user-row{
- border:1px solid #ddd;
- padding:12px;
- border-radius:8px;
- margin:10px 0;
- overflow-wrap:anywhere;
-}
+.user-row{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
 .status{font-size:12px;color:#64748b;margin-top:5px}
-.qr{
- width:100%;
- max-width:280px;
- display:block;
- margin:15px auto;
- border:1px solid #ddd;
- border-radius:10px;
-}
-.amount{
- font-size:28px;
- font-weight:bold;
- color:#15803d;
- text-align:center;
- margin:15px;
-}
-.note{
- background:#fff7ed;
- color:#9a3412;
- padding:12px;
- border-radius:8px;
- font-size:13px;
- line-height:1.6;
- margin:12px 0;
-}
+.qr{width:100%;max-width:280px;display:block;margin:15px auto;border:1px solid #ddd;border-radius:10px}
+.amount{font-size:28px;font-weight:bold;color:#15803d;text-align:center;margin:15px}
+.note{background:#fff7ed;color:#9a3412;padding:12px;border-radius:8px;font-size:13px;line-height:1.6;margin:12px 0}
 footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>Medical Quiz Package</h1>
 <p>Learn • Practice • Improve</p>
 </header>
 
 <div class="container">
-
 <div id="message"></div>
+
+<!-- FREE DEMO: OPEN WITHOUT LOGIN -->
+<div class="card" id="freeDemoBox">
+<h2>🎓 Free Demo Quiz</h2>
+<p>Try 20 Medical MCQs from all 7 subjects before purchasing.</p>
+<button class="demo-button" onclick="window.location.href='FreeDemo.html'">
+Start Free Demo – 20 Questions
+</button>
+<p class="small">Free access • No login required</p>
+</div>
 
 <!-- LOGIN -->
 <div id="loginBox" class="card">
 <h2>Student Login</h2>
-
 <input type="email" id="loginEmail" placeholder="Enter Email">
 <input type="password" id="loginPassword" placeholder="Enter Password">
-
 <button id="loginBtn" onclick="login()">Login</button>
 <button class="secondary" onclick="showSignup()">Create New Account</button>
-
 <p class="small">Login with your registered email and password.</p>
 </div>
 
 <!-- SIGNUP -->
 <div id="signupBox" class="card hidden">
 <h2>Create Account</h2>
-
 <input type="text" id="signupName" placeholder="Full Name">
 <input type="email" id="signupEmail" placeholder="Email Address">
 <input type="password" id="signupPassword" placeholder="Create Password (minimum 6 characters)">
-
 <button onclick="signup()">Register</button>
 <button class="secondary" onclick="showLogin()">Back to Login</button>
 </div>
 
 <!-- PAYMENT BOX -->
 <div id="paymentBox" class="card hidden">
-
 <h2>Activate Your Quiz Package</h2>
-
 <p>Complete payment to get access to all Medical Quiz Subjects.</p>
-
-<div class="amount">₹299 Only</div>
-
+<div class="amount">₹199 Only</div>
 <h3 style="text-align:center">Scan UPI QR Code</h3>
-
-<img
- src="upi-qr.jpg"
- class="qr"
- alt="UPI Payment QR Code"
- onerror="this.style.display='none';document.getElementById('qrError').style.display='block'"
->
-
+<img src="upi-qr.jpg" class="qr" alt="UPI Payment QR Code"
+ onerror="this.style.display='none';document.getElementById('qrError').style.display='block'">
 <p id="qrError" class="note" style="display:none">
 UPI QR image not found. Admin must upload upi-qr.jpg in the website folder.
 </p>
-
 <div class="note">
 1. Open PhonePe, Google Pay or Paytm.<br>
 2. Scan the QR code.<br>
-3. Pay exactly ₹299.<br>
+3. Pay exactly ₹199.<br>
 4. Enter your UTR / Transaction ID below.<br>
 5. Submit payment for Admin verification.
 </div>
-
-<input
- type="text"
- id="utrInput"
- placeholder="Enter UTR / Transaction ID"
- maxlength="30"
->
-
-<button id="paymentBtn" onclick="submitPayment()">
-Submit Payment Details
-</button>
-
+<input type="text" id="utrInput" placeholder="Enter UTR / Transaction ID" maxlength="30">
+<button id="paymentBtn" onclick="submitPayment()">Submit Payment Details</button>
 <p id="paymentStatus" class="small"></p>
-
 <button class="secondary" onclick="logout()">Logout</button>
-
 </div>
 
 <!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
-
 <div class="card">
 <h2>Welcome, <span id="userName">Student</span></h2>
 <p id="userEmail" class="small"></p>
@@ -209,90 +110,41 @@ Submit Payment Details
 <!-- SUBJECTS -->
 <div class="card">
 <h2>Available Subjects</h2>
-
-<button class="subject" onclick="openQuiz('Hematology.html')">
-Hematology
-</button>
-
-<button class="subject" onclick="openQuiz('Microbiology.html')">
-Microbiology
-</button>
-
-<button class="subject" onclick="openQuiz('ClinicalBiochemistry.html')">
-Clinical Biochemistry
-</button>
-
-<button class="subject" onclick="openQuiz('Humananatomy.html')">
-Human Anatomy & Physiology
-</button>
-
-<button class="subject" onclick="openQuiz('Immunology.html')">
-Immunology
-</button>
-
-<button class="subject" onclick="openQuiz('Pathology.html')">
-Pathology
-</button>
-
-<button class="subject" onclick="openQuiz('Qualitycontrol.html')">
-Quality Control
-</button>
+<button class="subject" onclick="openQuiz('Hematology.html')">Hematology</button>
+<button class="subject" onclick="openQuiz('Microbiology.html')">Microbiology</button>
+<button class="subject" onclick="openQuiz('ClinicalBiochemistry.html')">Clinical Biochemistry</button>
+<button class="subject" onclick="openQuiz('Humananatomy.html')">Human Anatomy &amp; Physiology</button>
+<button class="subject" onclick="openQuiz('Immunology.html')">Immunology</button>
+<button class="subject" onclick="openQuiz('Pathology.html')">Pathology</button>
+<button class="subject" onclick="openQuiz('Qualitycontrol.html')">Quality Control</button>
 </div>
 
 <!-- ADMIN PANEL -->
 <div id="adminPanel" class="card hidden">
-
 <h2>Admin Panel</h2>
-
 <p class="small">Manage student payments and account activation.</p>
-
 <button onclick="loadPayments()">Refresh Payment Requests</button>
-
 <div id="paymentList"></div>
-
 <hr style="margin:20px 0;border:1px solid #ddd">
-
 <h2>Student Accounts</h2>
-
 <button onclick="loadUsers()">Refresh Student List</button>
-
 <div id="userList"></div>
-
 </div>
 </div>
 </div>
 
-<footer>
-Medical Quiz Package © 2026
-</footer>
+<footer>Medical Quiz Package © 2026</footer>
 
 <script type="module">
-
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
-}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
+ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+ signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
- getFirestore,
- doc,
- getDoc,
- setDoc,
- collection,
- getDocs,
- query,
- where,
- updateDoc,
- serverTimestamp
-}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+ getFirestore, doc, getDoc, setDoc, collection, getDocs, query,
+ where, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDmslqoxCE1H8aLxAQZhXmtjG3kBCCXYjw",
@@ -306,12 +158,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-const PRICE = 299;
-
+const PRICE = 199;
 let currentProfile = null;
 let currentProfileRef = null;
-
 const $ = id => document.getElementById(id);
 
 function message(text,type="error"){
@@ -321,453 +170,238 @@ function message(text,type="error"){
  el.style.display="block";
  window.scrollTo(0,0);
 }
-
-function clearMessage(){
- $("message").style.display="none";
-}
-
+function clearMessage(){$("message").style.display="none";}
 function hideAll(){
  $("loginBox").classList.add("hidden");
  $("signupBox").classList.add("hidden");
  $("paymentBox").classList.add("hidden");
  $("dashboard").classList.add("hidden");
 }
-
 window.showSignup=()=>{
- clearMessage();
- hideAll();
- $("signupBox").classList.remove("hidden");
+ clearMessage();hideAll();$("signupBox").classList.remove("hidden");
 };
-
 window.showLogin=()=>{
- clearMessage();
- hideAll();
- $("loginBox").classList.remove("hidden");
+ clearMessage();hideAll();$("loginBox").classList.remove("hidden");
 };
 
 async function findProfile(user){
-
  const uidRef=doc(db,"users",user.uid);
  let snap=await getDoc(uidRef);
-
- if(snap.exists()){
-  return {data:snap.data(),ref:uidRef};
- }
-
+ if(snap.exists())return {data:snap.data(),ref:uidRef};
  const email=user.email.toLowerCase();
  const emailRef=doc(db,"users",email);
  snap=await getDoc(emailRef);
-
- if(snap.exists()){
-  return {data:snap.data(),ref:emailRef};
- }
-
- const q=query(
-  collection(db,"users"),
-  where("email","==",email)
- );
-
+ if(snap.exists())return {data:snap.data(),ref:emailRef};
+ const q=query(collection(db,"users"),where("email","==",email));
  const result=await getDocs(q);
-
  if(!result.empty){
   const d=result.docs[0];
   return {data:d.data(),ref:d.ref};
  }
-
  return null;
 }
 
 window.signup=async()=>{
-
  clearMessage();
-
  const name=$("signupName").value.trim();
  const email=$("signupEmail").value.trim().toLowerCase();
  const password=$("signupPassword").value;
-
- if(!name||!email||!password){
-  return message("Please fill all fields.");
- }
-
- if(password.length<6){
-  return message("Password must contain at least 6 characters.");
- }
-
+ if(!name||!email||!password)return message("Please fill all fields.");
+ if(password.length<6)return message("Password must contain at least 6 characters.");
  try{
-
-  const credential=await createUserWithEmailAndPassword(
-   auth,email,password
-  );
-
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
   await setDoc(doc(db,"users",credential.user.uid),{
-   name:name,
-   email:email,
-   role:"user",
-   active:false,
-   paymentStatus:"unpaid",
+   name:name,email:email,role:"user",active:false,paymentStatus:"unpaid",
    createdAt:new Date().toISOString()
   });
-
-  message("Registration successful. Please complete ₹299 payment.","success");
-
- }catch(error){
-  message(error.message);
- }
+  message("Registration successful. Please complete ₹199 payment.","success");
+ }catch(error){message(error.message);}
 };
 
 window.login=async()=>{
-
  clearMessage();
-
  const email=$("loginEmail").value.trim().toLowerCase();
  const password=$("loginPassword").value;
-
- if(!email||!password){
-  return message("Enter email and password.");
- }
-
+ if(!email||!password)return message("Enter email and password.");
  $("loginBtn").disabled=true;
-
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(error){
-  message(error.message);
- }finally{
-  $("loginBtn").disabled=false;
- }
+ try{await signInWithEmailAndPassword(auth,email,password);}
+ catch(error){message(error.message);}
+ finally{$("loginBtn").disabled=false;}
 };
 
-window.logout=async()=>{
- await signOut(auth);
-};
+window.logout=async()=>{await signOut(auth);};
 
 window.openQuiz=(file)=>{
-
- if(!auth.currentUser || !currentProfile ||
-    (currentProfile.active!==true && currentProfile.role!=="admin")){
+ if(!auth.currentUser||!currentProfile||
+    (currentProfile.active!==true&&currentProfile.role!=="admin")){
   return message("Payment activation required.");
  }
-
  window.location.href=file;
 };
 
 /* PAYMENT SUBMISSION */
-
 window.submitPayment=async()=>{
-
  clearMessage();
-
  const user=auth.currentUser;
  const utr=$("utrInput").value.trim();
-
- if(!user){
-  return message("Please login first.");
- }
-
- if(!/^[A-Za-z0-9]{8,30}$/.test(utr)){
+ if(!user)return message("Please login first.");
+ if(!/^[A-Za-z0-9]{8,30}$/.test(utr))
   return message("Enter a valid UTR / Transaction ID (8-30 characters).");
- }
-
  $("paymentBtn").disabled=true;
-
  try{
-
   const paymentRef=doc(db,"paymentRequests",user.uid);
   const oldPayment=await getDoc(paymentRef);
-
-  if(oldPayment.exists() &&
-     oldPayment.data().status==="verified"){
+  if(oldPayment.exists()&&oldPayment.data().status==="verified")
    return message("Payment already verified.","success");
-  }
-
-  if(oldPayment.exists() &&
-     oldPayment.data().status==="pending"){
+  if(oldPayment.exists()&&oldPayment.data().status==="pending")
    return message("Your payment is already submitted. Wait for Admin verification.");
-  }
-
   await setDoc(paymentRef,{
-   uid:user.uid,
-   name:currentProfile.name||"Student",
-   email:user.email,
-   amount:PRICE,
-   utr:utr,
-   status:"pending",
-   submittedAt:serverTimestamp()
+   uid:user.uid,name:currentProfile.name||"Student",email:user.email,
+   amount:PRICE,utr:utr,status:"pending",submittedAt:serverTimestamp()
   });
-
   $("utrInput").value="";
-  $("paymentStatus").textContent=
-   "Payment submitted. Waiting for Admin verification.";
-
+  $("paymentStatus").textContent="Payment submitted. Waiting for Admin verification.";
   message("Payment details submitted successfully.","success");
-
- }catch(error){
-  message("Payment submission failed: "+error.message);
- }finally{
-  $("paymentBtn").disabled=false;
- }
+ }catch(error){message("Payment submission failed: "+error.message);}
+ finally{$("paymentBtn").disabled=false;}
 };
 
 /* AUTHENTICATION */
-
 onAuthStateChanged(auth,async(user)=>{
-
  clearMessage();
-
  if(!user){
-  currentProfile=null;
-  currentProfileRef=null;
-  hideAll();
+  currentProfile=null;currentProfileRef=null;hideAll();
   $("loginBox").classList.remove("hidden");
   return;
  }
-
  try{
-
   const profile=await findProfile(user);
-
   if(!profile){
    await signOut(auth);
    return message("Account record not found. Contact Admin.");
   }
-
   currentProfile=profile.data;
   currentProfileRef=profile.ref;
-
   hideAll();
-
   if(currentProfile.role==="admin"){
-
    $("dashboard").classList.remove("hidden");
    $("adminPanel").classList.remove("hidden");
-
   }else if(currentProfile.active===true){
-
    $("dashboard").classList.remove("hidden");
    $("adminPanel").classList.add("hidden");
-
   }else{
-
    $("paymentBox").classList.remove("hidden");
-
-   const paymentSnap=await getDoc(
-    doc(db,"paymentRequests",user.uid)
-   );
-
+   const paymentSnap=await getDoc(doc(db,"paymentRequests",user.uid));
    if(paymentSnap.exists()){
-
     const payment=paymentSnap.data();
-
     if(payment.status==="pending"){
-
      $("paymentBtn").disabled=true;
-     $("paymentStatus").textContent=
-      "Your payment is under verification. Please wait.";
-
+     $("paymentStatus").textContent="Your payment is under verification. Please wait.";
     }else if(payment.status==="verified"){
-
-     $("paymentStatus").textContent=
-      "Payment verified. Please login again.";
-
+     $("paymentStatus").textContent="Payment verified. Please login again.";
     }else{
-
      $("paymentBtn").disabled=false;
-     $("paymentStatus").textContent=
-      "Payment not verified. Please contact Admin.";
+     $("paymentStatus").textContent="Payment not verified. Please contact Admin.";
     }
+   }else{
+    $("paymentBtn").disabled=false;
+    $("paymentStatus").textContent="";
    }
   }
-
   $("userName").textContent=currentProfile.name||"Student";
   $("userEmail").textContent=user.email;
   $("userRole").textContent="Account: "+currentProfile.role;
-
   if(currentProfile.role==="admin"){
    await loadUsers();
    await loadPayments();
   }
-
  }catch(error){
-
   console.error(error);
   message("ERROR: "+error.code+" - "+error.message);
  }
 });
 
 /* ADMIN: LOAD PAYMENT REQUESTS */
-
 window.loadPayments=async()=>{
-
- if(!currentProfile||currentProfile.role!=="admin"){
+ if(!currentProfile||currentProfile.role!=="admin")
   return message("Admin access required.");
- }
-
  const list=$("paymentList");
  list.textContent="Loading payment requests...";
-
  try{
-
-  const snapshot=await getDocs(
-   collection(db,"paymentRequests")
-  );
-
+  const snapshot=await getDocs(collection(db,"paymentRequests"));
   list.innerHTML="";
-
   snapshot.forEach(paymentDoc=>{
-
    const data=paymentDoc.data();
-
    const div=document.createElement("div");
    div.className="user-row";
-
-   const title=document.createElement("strong");
-   title.textContent=data.name||"Student";
-
-   const email=document.createElement("p");
-   email.textContent=data.email||"";
-
-   const amount=document.createElement("p");
-   amount.textContent="Amount: ₹"+data.amount;
-
-   const utr=document.createElement("p");
-   utr.textContent="UTR: "+data.utr;
-
-   const status=document.createElement("p");
-   status.className="status";
-   status.textContent="Status: "+data.status;
-
+   const title=document.createElement("strong");title.textContent=data.name||"Student";
+   const email=document.createElement("p");email.textContent=data.email||"";
+   const amount=document.createElement("p");amount.textContent="Amount: ₹"+data.amount;
+   const utr=document.createElement("p");utr.textContent="UTR: "+data.utr;
+   const status=document.createElement("p");status.className="status";status.textContent="Status: "+data.status;
    div.append(title,email,amount,utr,status);
-
    if(data.status==="pending"){
-
     const btn=document.createElement("button");
-    btn.className="verify";
-    btn.textContent="Verify & Activate Account";
-
+    btn.className="verify";btn.textContent="Verify & Activate Account";
     btn.onclick=()=>verifyPayment(paymentDoc.ref,data.uid);
-
     div.appendChild(btn);
    }
-
    list.appendChild(div);
   });
-
-  if(!list.children.length){
-   list.textContent="No payment requests found.";
-  }
-
- }catch(error){
-  list.textContent="Unable to load payments: "+error.message;
- }
+  if(!list.children.length)list.textContent="No payment requests found.";
+ }catch(error){list.textContent="Unable to load payments: "+error.message;}
 };
 
 /* ADMIN: VERIFY PAYMENT */
-
 async function verifyPayment(paymentRef,uid){
-
- if(!currentProfile||currentProfile.role!=="admin"){
+ if(!currentProfile||currentProfile.role!=="admin")
   return message("Admin access required.");
- }
-
- const confirmed=confirm(
-  "Have you checked your bank/PhonePe and confirmed receipt of ₹299? Activate this account?"
- );
-
+ const confirmed=confirm("Have you checked your bank/PhonePe and confirmed receipt of ₹199? Activate this account?");
  if(!confirmed)return;
-
  try{
-
   const paymentSnap=await getDoc(paymentRef);
-
-  if(!paymentSnap.exists()){
-   return message("Payment request not found.");
-  }
-
+  if(!paymentSnap.exists())return message("Payment request not found.");
   const payment=paymentSnap.data();
-
-  if(payment.status!=="pending" || payment.amount!==PRICE){
+  if(payment.status!=="pending"||payment.amount!==PRICE)
    return message("Payment request is not valid or already processed.");
-  }
-
   const userRef=doc(db,"users",uid);
   const userSnap=await getDoc(userRef);
-
-  if(!userSnap.exists()){
-   return message("Student account record not found.");
-  }
-
-  await updateDoc(userRef,{
-   active:true,
-   paymentStatus:"paid"
-  });
-
+  if(!userSnap.exists())return message("Student account record not found.");
+  await updateDoc(userRef,{active:true,paymentStatus:"paid"});
   await updateDoc(paymentRef,{
-   status:"verified",
-   verifiedAt:serverTimestamp(),
-   verifiedBy:auth.currentUser.uid
+   status:"verified",verifiedAt:serverTimestamp(),verifiedBy:auth.currentUser.uid
   });
-
   message("Payment verified. Student account activated.","success");
-
   await loadPayments();
   await loadUsers();
-
- }catch(error){
-  message("Verification failed: "+error.message);
- }
+ }catch(error){message("Verification failed: "+error.message);}
 }
 
 /* ADMIN: STUDENT LIST */
-
 window.loadUsers=async()=>{
-
- if(!currentProfile||currentProfile.role!=="admin"){
+ if(!currentProfile||currentProfile.role!=="admin")
   return message("Admin access required.");
- }
-
  const list=$("userList");
  list.innerHTML="Loading students...";
-
  try{
-
   const snapshot=await getDocs(collection(db,"users"));
   list.innerHTML="";
-
   snapshot.forEach(userDoc=>{
-
    const data=userDoc.data();
-
    if(data.role==="admin")return;
-
    const active=data.active===true;
-
-   const div=document.createElement("div");
-   div.className="user-row";
-
-   const name=document.createElement("strong");
-   name.textContent=data.name||"Student";
-
-   const email=document.createElement("p");
-   email.textContent=data.email||"";
-
-   const status=document.createElement("p");
-   status.className="status";
+   const div=document.createElement("div");div.className="user-row";
+   const name=document.createElement("strong");name.textContent=data.name||"Student";
+   const email=document.createElement("p");email.textContent=data.email||"";
+   const status=document.createElement("p");status.className="status";
    status.textContent=active?"Active":"Pending Payment / Approval";
-
-   div.append(name,email,status);
-   list.appendChild(div);
+   div.append(name,email,status);list.appendChild(div);
   });
-
-  if(!list.children.length){
-   list.textContent="No student accounts found.";
-  }
-
+  if(!list.children.length)list.textContent="No student accounts found.";
  }catch(error){
-  console.error(error);
-  list.textContent="Unable to load students: "+error.message;
+  console.error(error);list.textContent="Unable to load students: "+error.message;
  }
 };
-
 </script>
 </body>
 </html>
