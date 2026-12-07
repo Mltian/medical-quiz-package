@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b63">
+<title>Medical Quiz - Free Demo</title>
+<style>
+:root{--navy:#123b63;--blue:#1769aa;--bg:#f3f7fb;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#17212b;line-height:1.5}
+header{background:var(--navy);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0 0 5px;font-size:24px}
+header p{margin:0;font-size:14px}
+.container{max-width:850px;margin:18px auto;padding:0 12px 30px}
+.panel,.question{background:white;border-radius:12px;padding:17px;margin-bottom:14px;box-shadow:0 2px 10px #18324a12}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold;color:var(--navy)}
+.progress{height:8px;background:#e3ebf3;border-radius:10px;overflow:hidden;margin-top:10px}
+#progressFill{height:100%;width:0;background:#1d91d0;transition:width .2s}
+.qnum{font-size:13px;color:#536575;font-weight:bold}
+.question h2{font-size:18px;margin:8px 0}
+.hindi{font-weight:normal;color:#34495e}
+.options{display:grid;gap:9px;margin-top:14px}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid #d5e0ea;border-radius:9px;padding:11px;cursor:pointer;background:#fff}
+.option:has(input:checked){border-color:var(--blue);background:#eef7ff}
+.option input{margin-top:5px;accent-color:var(--blue)}
+.option strong{min-width:22px}
+.feedback{display:none;margin-top:13px;padding:12px;border-radius:8px;background:#f0f5f8}
+.feedback.correct{display:block;border-left:4px solid var(--green)}
+.feedback.wrong{display:block;border-left:4px solid var(--red)}
+.explanation{margin-top:5px;color:#354656}
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:8px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e5edf5;color:var(--navy)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#result{display:none;text-align:center}
+.score{font-size:42px;font-weight:bold;color:var(--navy);margin:8px}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.small{font-size:13px;color:#5a6b79}
+footer{text-align:center;color:#657786;font-size:12px;padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Medical Quiz – Free Demo</h1>
+  <p>7 Subjects • 20 MCQs • English + हिंदी</p>
+</header>
+<main class="container">
+  <section class="panel">
+    <div class="topline"><span id="counter">Question 1 of 20</span><span id="scoreLive">Answered: 0/20</span></div>
+    <div class="progress"><div id="progressFill"></div></div>
+    <p class="small">Choose one correct answer. सही उत्तर चुनें। प्रत्येक प्रश्न के बाद उत्तर और Explanation देखें।</p>
+  </section>
+  <section id="quiz"></section>
+  <section class="panel" id="result">
+    <h2>Demo Completed! / डेमो पूरा हुआ!</h2>
+    <div class="score" id="finalScore">0/20</div>
+    <p id="resultText"></p>
+    <p class="small">यह केवल Free Demo है।</p>
+    <div class="result-actions">
+      <button class="primary" onclick="restartQuiz()">Try Again / फिर से दें</button>
+    </div>
+  </section>
+</main>
+<footer>Free Medical Quiz Demo</footer>
+<script>
+const questions = [
+{subject:"Hematology",q:"Which blood cell is mainly responsible for oxygen transport? / ऑक्सीजन के परिवहन के लिए मुख्य रूप से कौन-सी रक्त कोशिका जिम्मेदार है?",o:["Platelet / प्लेटलेट","Red blood cell / लाल रक्त कोशिका","Neutrophil / न्यूट्रोफिल","Lymphocyte / लिम्फोसाइट"],a:1,e:"Red blood cells contain hemoglobin, which carries oxygen. / लाल रक्त कोशिकाओं में हीमोग्लोबिन होता है, जो ऑक्सीजन ले जाता है।"},
+{subject:"Hematology",q:"Which anticoagulant is commonly used for a CBC test? / CBC जाँच के लिए सामान्यतः कौन-सा anticoagulant उपयोग होता है?",o:["EDTA","Sodium citrate / सोडियम साइट्रेट","Heparin / हेपरिन","Fluoride / फ्लोराइड"],a:0,e:"EDTA preserves blood cell morphology and is commonly used for CBC. / EDTA रक्त कोशिकाओं की संरचना सुरक्षित रखता है और CBC में उपयोग होता है।"},
+{subject:"Hematology",q:"Which vitamin deficiency can cause megaloblastic anemia? / किस विटामिन की कमी से मेगालोब्लास्टिक एनीमिया हो सकता है?",o:["Vitamin C / विटामिन C","Vitamin D / विटामिन D","Vitamin B12 / विटामिन B12","Vitamin K / विटामिन K"],a:2,e:"Vitamin B12 or folate deficiency can cause megaloblastic anemia. / विटामिन B12 या फोलेट की कमी से मेगालोब्लास्टिक एनीमिया हो सकता है।"},
+{subject:"Microbiology",q:"Gram-positive bacteria appear which color after Gram staining? / Gram staining के बाद Gram-positive बैक्टीरिया किस रंग के दिखते हैं?",o:["Pink / गुलाबी","Purple / बैंगनी","Green / हरे","Yellow / पीले"],a:1,e:"Gram-positive bacteria retain crystal violet and appear purple. / Gram-positive बैक्टीरिया crystal violet को रोककर बैंगनी दिखते हैं।"},
+{subject:"Microbiology",q:"Which organism causes tuberculosis? / क्षय रोग (TB) किस जीवाणु से होता है?",o:["Escherichia coli","Mycobacterium tuberculosis","Staphylococcus aureus","Vibrio cholerae"],a:1,e:"Tuberculosis is caused by Mycobacterium tuberculosis. / TB का कारण Mycobacterium tuberculosis है।"},
+{subject:"Microbiology",q:"What is the standard method for sterilizing many culture media? / कई culture media को sterilize करने की मानक विधि क्या है?",o:["Autoclaving / ऑटोक्लेविंग","Refrigeration / ठंडा करना","Sunlight / धूप","Filtration through cotton / रूई से छानना"],a:0,e:"Autoclaving uses saturated steam under pressure to sterilize suitable media. / ऑटोक्लेव में दबावयुक्त भाप से उपयुक्त media को sterilize किया जाता है।"},
+{subject:"Clinical Biochemistry",q:"Which test is commonly used to assess long-term blood glucose control? / लंबे समय के blood glucose control को जाँचने के लिए कौन-सा test उपयोग होता है?",o:["Serum bilirubin","HbA1c","Serum calcium","Urea"],a:1,e:"HbA1c reflects average blood glucose over roughly the previous 2–3 months. / HbA1c लगभग पिछले 2–3 महीनों के औसत blood glucose को दर्शाता है।"},
+{subject:"Clinical Biochemistry",q:"Which enzyme is commonly elevated in acute pancreatitis? / Acute pancreatitis में सामान्यतः कौन-सा enzyme बढ़ता है?",o:["Amylase / एमाइलेज","ALP","CK-MB","Acid phosphatase"],a:0,e:"Serum lipase and amylase may rise in acute pancreatitis; lipase is generally more specific. / Acute pancreatitis में lipase और amylase बढ़ सकते हैं; lipase अधिक specific होता है।"},
+{subject:"Clinical Biochemistry",q:"The main nitrogenous waste measured in routine renal function testing is: / Routine renal function test में मापा जाने वाला मुख्य nitrogenous waste कौन-सा है?",o:["Albumin / एल्ब्यूमिन","Bilirubin / बिलीरुबिन","Urea / यूरिया","Glucose / ग्लूकोज"],a:2,e:"Urea and creatinine are commonly measured to assess renal function. / किडनी की कार्यक्षमता के आकलन में यूरिया और क्रिएटिनिन मापे जाते हैं।"},
+{subject:"Pathology",q:"Which fixative is routinely used for histopathology specimens? / Histopathology नमूनों के लिए सामान्यतः कौन-सा fixative उपयोग होता है?",o:["10% neutral buffered formalin","Normal saline only","Distilled water","Absolute alcohol in every case"],a:0,e:"10% neutral buffered formalin is a routine fixative for many tissue specimens. / कई tissue samples के लिए 10% neutral buffered formalin सामान्य fixative है।"},
+{subject:"Pathology",q:"A granuloma is mainly composed of which cells? / Granuloma मुख्यतः किन कोशिकाओं से बना होता है?",o:["Eosinophils / इओसिनोफिल","Epithelioid macrophages / एपिथीलियोइड मैक्रोफेज","Red blood cells / RBC","Platelets / प्लेटलेट्स"],a:1,e:"Granulomas are organized collections of activated macrophages, often with lymphocytes. / Granuloma सक्रिय macrophages का समूह होता है, जिसके साथ lymphocytes भी हो सकते हैं।"},
+{subject:"Pathology",q:"Which stain is commonly used to demonstrate iron in tissue? / Tissue में iron दिखाने के लिए कौन-सा stain उपयोग होता है?",o:["PAS","Ziehl–Neelsen","Prussian blue","Giemsa"],a:2,e:"Prussian blue stain demonstrates ferric iron in tissue. / Prussian blue stain tissue में ferric iron को दर्शाता है।"},
+{subject:"Immunology",q:"Which immunoglobulin is usually the first produced in a primary immune response? / Primary immune response में सामान्यतः सबसे पहले कौन-सा immunoglobulin बनता है?",o:["IgA","IgE","IgG","IgM"],a:3,e:"IgM is generally the first antibody produced in a primary immune response. / Primary immune response में सामान्यतः IgM सबसे पहले बनता है।"},
+{subject:"Immunology",q:"Which cells produce antibodies? / Antibodies कौन-सी कोशिकाएँ बनाती हैं?",o:["Plasma cells / प्लाज़्मा कोशिकाएँ","Neutrophils / न्यूट्रोफिल","Red blood cells / लाल रक्त कोशिकाएँ","Platelets / प्लेटलेट्स"],a:0,e:"Plasma cells are differentiated B lymphocytes that secrete antibodies. / Plasma cells, B lymphocytes से बनी कोशिकाएँ हैं जो antibodies स्रावित करती हैं।"},
+{subject:"Immunology",q:"Which test detects antigen-antibody interaction using an enzyme label? / Enzyme label की मदद से antigen-antibody reaction पहचानने वाला test कौन-सा है?",o:["ESR","ELISA","Bleeding time","Reticulocyte count"],a:1,e:"ELISA uses an enzyme-linked detection system to identify antigen or antibody. / ELISA enzyme-linked system से antigen या antibody की पहचान करता है।"},
+{subject:"Human Anatomy & Physiology",q:"What is the functional unit of the kidney? / किडनी की functional unit क्या है?",o:["Neuron / न्यूरॉन","Alveolus / एल्वियोलस","Nephron / नेफ्रॉन","Hepatocyte / हेपेटोसाइट"],a:2,e:"The nephron filters blood and forms urine. / नेफ्रॉन रक्त को filter करके मूत्र बनाने में मदद करता है।"},
+{subject:"Human Anatomy & Physiology",q:"Which chamber of the heart pumps blood into the aorta? / हृदय का कौन-सा कक्ष रक्त को aorta में पंप करता है?",o:["Right atrium / दायाँ आलिंद","Left atrium / बायाँ आलिंद","Right ventricle / दायाँ निलय","Left ventricle / बायाँ निलय"],a:3,e:"The left ventricle pumps oxygenated blood into the aorta. / बायाँ निलय oxygenated blood को aorta में भेजता है।"},
+{subject:"Human Anatomy & Physiology",q:"Where does gas exchange mainly occur in the lungs? / फेफड़ों में गैसों का आदान-प्रदान मुख्यतः कहाँ होता है?",o:["Trachea / श्वासनली","Alveoli / वायुकोष","Bronchi / श्वसनी","Pleura / प्लूरा"],a:1,e:"Alveoli provide a large thin surface for oxygen and carbon dioxide exchange. / Alveoli में पतली सतह होती है जहाँ oxygen और carbon dioxide का आदान-प्रदान होता है।"},
+{subject:"Quality Control",q:"What does a Levey-Jennings chart monitor? / Levey-Jennings chart किसकी निगरानी करता है?",o:["Patient identity / मरीज की पहचान","Daily reagent price / reagent की कीमत","Quality control results over time / समय के साथ QC परिणाम","Microscope magnification / microscope magnification"],a:2,e:"A Levey-Jennings chart plots control results over time to monitor analytical performance. / यह समय के साथ control results दिखाकर analytical performance की निगरानी करता है।"},
+{subject:"Quality Control",q:"What is the main purpose of running internal quality control? / Internal Quality Control चलाने का मुख्य उद्देश्य क्या है?",o:["To monitor the reliability of test results / जाँच परिणामों की विश्वसनीयता देखना","To replace calibration permanently / calibration को हमेशा के लिए हटाना","To identify the patient / मरीज की पहचान करना","To increase sample volume / sample volume बढ़ाना"],a:0,e:"Internal QC helps detect analytical errors and assess whether the test system is performing acceptably. / Internal QC analytical errors पहचानने और test system की performance जाँचने में मदद करता है।"}
+];
+
+let current=0, answers=Array(questions.length).fill(null), revealed=Array(questions.length).fill(false);
+const quiz=document.getElementById("quiz");
+function render(){
+  const q=questions[current];
+  document.getElementById("counter").textContent=`Question ${current+1} of ${questions.length} | ${q.subject}`;
+  document.getElementById("scoreLive").textContent=`Answered: ${answers.filter(x=>x!==null).length}/${questions.length}`;
+  document.getElementById("progressFill").style.width=`${(current+1)/questions.length*100}%`;
+  quiz.innerHTML=`<article class="question">
+    <div class="qnum">${q.subject} • Question ${current+1}</div>
+    <h2>${q.q}</h2>
+    <div class="options">${q.o.map((op,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" ${answers[current]===i?"checked":""} ${revealed[current]?"disabled":""}><strong>${String.fromCharCode(65+i)}.</strong><span>${op}</span></label>`).join("")}</div>
+    <div id="feedback" class="feedback ${revealed[current]?(answers[current]===q.a?"correct":"wrong"):""}" style="${revealed[current]?"display:block":""}">
+      <strong>${answers[current]===q.a?"Correct! / सही उत्तर!":"Correct answer / सही उत्तर: "+String.fromCharCode(65+q.a)}</strong>
+      <div class="explanation">${q.e}</div>
+    </div>
+    <div class="actions">
+      <button class="secondary" onclick="previousQuestion()" ${current===0?"disabled":""}>Previous / पिछला</button>
+      <button class="primary" id="checkBtn" onclick="checkAnswer()" ${revealed[current]?"disabled":""}>Check Answer / उत्तर जाँचें</button>
+      <button class="primary" onclick="nextQuestion()">${current===questions.length-1?"Finish / समाप्त":"Next / अगला"}</button>
+    </div>
+  </article>`;
+  quiz.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",e=>{answers[current]=Number(e.target.value);document.getElementById("scoreLive").textContent=`Answered: ${answers.filter(x=>x!==null).length}/${questions.length}`;}));
+}
+function checkAnswer(){
+  if(answers[current]===null){alert("Please select an option. कृपया एक विकल्प चुनें।");return;}
+  revealed[current]=true;render();
+}
+function previousQuestion(){if(current>0){current--;render();}}
+function nextQuestion(){
+  if(current<questions.length-1){current++;render();return;}
+  if(answers.some(x=>x===null)){const first=answers.findIndex(x=>x===null);if(confirm("Some questions are unanswered. Go to the first unanswered question? / कुछ प्रश्न छूटे हैं। क्या पहले छूटे प्रश्न पर जाएँ?")){current=first;render();return;}}
+  showResult();
+}
+function showResult(){
+  const score=questions.reduce((n,q,i)=>n+(answers[i]===q.a?1:0),0);
+  quiz.style.display="none";document.getElementById("result").style.display="block";
+  document.getElementById("finalScore").textContent=`${score} / ${questions.length}`;
+  document.getElementById("resultText").textContent=score>=16?"Excellent! / बहुत अच्छा!":score>=10?"Good effort. Keep practising! / अच्छा प्रयास, अभ्यास जारी रखें!":"Keep practising and try again. / अभ्यास जारी रखें और फिर प्रयास करें।";
+  document.getElementById("progressFill").style.width="100%";
+  document.getElementById("counter").textContent="Demo completed";
+}
+function restartQuiz(){current=0;answers=Array(questions.length).fill(null);revealed=Array(questions.length).fill(false);quiz.style.display="block";document.getElementById("result").style.display="none";render();}
+render();
+</script>
+</body>
+</html>
